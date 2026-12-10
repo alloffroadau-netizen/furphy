@@ -1,0 +1,9 @@
+data/
+profiles/
+dist/
+vendor/
+.claude/
+.DS_Store
+mac/local.sh
+# The old Terminal-script installer, replaced by the Mac app.
+*.command

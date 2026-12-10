@@ -1,0 +1,101 @@
+[
+  {
+    "id": "nomads",
+    "name": "Bev & Kev",
+    "emoji": "🚐",
+    "bio": "Grey nomads. Third caravan. Strong views on awnings.",
+    "sites": [
+      "https://www.jayco.com.au/",
+      "https://www.caravancampingsales.com.au/",
+      "https://www.bcf.com.au/",
+      "https://www.anacondastores.com/",
+      "https://www.big4.com.au/",
+      "https://www.exploroz.com/",
+      "https://www.nationalseniors.com.au/",
+      "https://www.news.com.au/travel"
+    ]
+  },
+  {
+    "id": "yoga",
+    "name": "Saffron",
+    "emoji": "🧘",
+    "bio": "Byron Bay yoga teacher. Owns eleven linen things.",
+    "sites": [
+      "https://www.biome.com.au/",
+      "https://www.floraandfauna.com.au/",
+      "https://www.lululemon.com.au/",
+      "https://www.wellbeing.com.au/",
+      "https://www.taste.com.au/recipes/collections/vegan",
+      "https://www.kathmandu.com.au/",
+      "https://www.byronbay.com/",
+      "https://www.mamamia.com.au/"
+    ]
+  },
+  {
+    "id": "fifo",
+    "name": "Dazza",
+    "emoji": "🦺",
+    "bio": "Pilbara FIFO. Two weeks on, one week spending it.",
+    "sites": [
+      "https://www.carsales.com.au/",
+      "https://www.boatsales.com.au/",
+      "https://www.yamaha-motor.com.au/",
+      "https://www.ford.com.au/",
+      "https://www.arb.com.au/",
+      "https://www.jbhifi.com.au/",
+      "https://www.drive.com.au/",
+      "https://www.foxsports.com.au/"
+    ]
+  },
+  {
+    "id": "parent",
+    "name": "Priya",
+    "emoji": "🍼",
+    "bio": "First baby due in Geelong. Has read every pram review.",
+    "sites": [
+      "https://www.babybunting.com.au/",
+      "https://raisingchildren.net.au/",
+      "https://www.huggies.com.au/",
+      "https://www.kmart.com.au/",
+      "https://www.chemistwarehouse.com.au/",
+      "https://www.bellybelly.com.au/",
+      "https://www.realestate.com.au/",
+      "https://www.kidspot.com.au/"
+    ]
+  },
+  {
+    "id": "lawn",
+    "name": "Gary",
+    "emoji": "🌱",
+    "bio": "Dubbo. It's about the lawn. It has always been about the lawn.",
+    "sites": [
+      "https://www.bunnings.com.au/",
+      "https://www.sirwalter.com.au/",
+      "https://www.victa.com/",
+      "https://www.stihl.com.au/",
+      "https://www.totaltools.com.au/",
+      "https://www.barbequesgalore.com.au/",
+      "https://www.9news.com.au/",
+      "https://www.weatherzone.com.au/"
+    ]
+  },
+  {
+    "id": "scrooge",
+    "name": "Scrooge",
+    "emoji": "🪙",
+    "bio": "Absolute cheapskate. Never paid full price. Keeps a price graph for toilet paper.",
+    "sites": [
+      "https://www.ozbargain.com.au/",
+      "https://www.buywisely.com.au/au",
+      "https://pricehipster.com/",
+      "https://www.staticice.com.au/",
+      "https://www.shopback.com.au/",
+      "https://salefinder.com.au/",
+      "https://www.aldi.com.au/",
+      "https://www.kmart.com.au/category/clearance/",
+      "https://www.therejectshop.com.au/",
+      "https://www.ebay.com.au/deals",
+      "https://www.choice.com.au/"
+    ]
+  }
+]

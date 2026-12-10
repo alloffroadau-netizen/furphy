@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Furphy</title>
+<style>
+  :root { --bg:#f6f3ee; --card:#fff; --ink:#1d1b18; --dim:#716b62; --line:#e5dfd5; --accent:#c4561a; --bar:#e8955f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161412; --card:#211e1b; --ink:#f1ece4; --dim:#a39b8f; --line:#36312b; --accent:#f0833f; --bar:#b75a24; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 -apple-system, system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:24px 20px 48px; }
+  h1 { margin:0; font-size:28px; } h2 { margin:0 0 12px; font-size:15px; }
+  .dim { color:var(--dim); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
+  .grid { display:grid; gap:14px; margin-top:14px; }
+  .two { grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); }
+  .tiles { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+  .tile b { display:block; font-size:30px; font-variant-numeric:tabular-nums; }
+  .havoc { margin-top:14px; border-color:var(--accent); }
+  .havoc strong { font-size:22px; color:var(--accent); }
+  .meter { height:10px; background:var(--line); border-radius:5px; overflow:hidden; margin:10px 0 4px; }
+  .meter i { display:block; height:100%; background:var(--accent); transition:width .6s; }
+  .people { display:flex; flex-wrap:wrap; gap:10px; }
+  .person { display:flex; gap:10px; align-items:flex-start; border:1px solid var(--line); border-radius:10px; padding:10px; flex:1 1 190px; cursor:pointer; }
+  .person.active { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
+  .person span { font-size:24px; }
+  .controls { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+  button { font:inherit; font-weight:600; border:0; border-radius:8px; padding:9px 22px; background:var(--accent); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.4; cursor:default; }
+  button.plain { background:var(--line); color:var(--ink); }
+  select { font:inherit; padding:6px; }
+  img { width:100%; border-radius:8px; border:1px solid var(--line); display:block; margin-top:10px; }
+  .url { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row { display:grid; grid-template-columns:130px 1fr 60px; gap:8px; align-items:center; margin:5px 0; }
+  .row i { display:block; height:12px; background:var(--bar); border-radius:3px; min-width:2px; }
+  .row em { font-style:normal; text-align:right; font-variant-numeric:tabular-nums; }
+  .days { display:flex; align-items:flex-end; gap:6px; height:140px; }
+  .days div { flex:1; max-width:70px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; font-size:11px; color:var(--dim); }
+  .days i { width:100%; background:var(--bar); border-radius:3px 3px 0 0; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  td, th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  td.page { max-width:420px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  a { color:inherit; }
+  .shop { display:flex; gap:10px; flex-wrap:wrap; }
+  .shop input { flex:1 1 260px; font:inherit; padding:9px 12px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+  .tips { margin:12px 0; padding-left:20px; }
+  #priceNote { margin-top:8px; }
+  #verdict { font-weight:600; font-size:16px; margin:12px 0 6px; }
+  tr.cheapest td { color:var(--accent); font-weight:700; }
+  header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  header button { white-space:nowrap; }
+  summary { cursor:pointer; font-weight:700; font-size:15px; }
+  .never { margin:10px 0; padding-left:20px; }
+  #log { height:340px; overflow:auto; margin:10px 0 0; padding:12px; border-radius:8px; background:#111; color:#d6f5d6; font:12px/1.6 ui-monospace, Menlo, monospace; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; }
+  dialog { width:min(560px, calc(100vw - 32px)); max-height:calc(100vh - 32px); padding:26px 28px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); font-size:15px; }
+  dialog::backdrop { background:rgba(0,0,0,.55); }
+  dialog h2 { font-size:23px; margin:0 0 8px; }
+  .steps { list-style:none; margin:18px 0; padding:0; counter-reset:step; }
+  .steps li { counter-increment:step; position:relative; padding-left:42px; margin:16px 0; }
+  .steps li::before { content:counter(step); position:absolute; left:0; top:0; width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff; font-weight:700; text-align:center; line-height:28px; }
+  .steps strong { display:block; }
+  .steps a.get:not([hidden]) { display:inline-block; margin-top:6px; font-weight:600; color:var(--accent); }
+  .buttons { display:flex; gap:10px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Furphy</h1>
+      <div class="dim">Feeding data harvesters a load of rubbish, one fake Aussie at a time.</div>
+    </div>
+    <button class="plain" id="help">How it works</button>
+  </header>
+
+  <dialog id="welcome" aria-labelledby="welcomeTitle">
+    <h2 id="welcomeTitle">G’day! Let’s get you set up</h2>
+    <div>Websites quietly collect information about you. Furphy sends made-up Aussies browsing, so they collect a load of rubbish too.</div>
+    <ol class="steps">
+      <li><strong>You need Google Chrome</strong>
+        <span id="chromeStatus"></span><br>
+        <a class="get" id="getChrome" href="https://www.google.com/chrome/" target="_blank" rel="noreferrer" hidden>Download Google Chrome →</a>
+      </li>
+      <li><strong>You need unlimited internet</strong>
+        Furphy browses all day. Home broadband is fine. Don’t use it on a phone hotspot or a plan with a data limit.</li>
+      <li><strong>Press the Start button</strong>
+        That’s it. No account, no sign-up, nothing to type in.
+        <label id="loginChoice" hidden><br><input type="checkbox" id="atLogin" checked> Start Furphy by itself when I turn on my Mac</label></li>
+    </ol>
+    <div class="buttons">
+      <button id="start">Start Furphy</button>
+      <button class="plain" id="later">Not yet</button>
+    </div>
+  </dialog>
+
+  <dialog id="after" aria-labelledby="afterTitle">
+    <h2 id="afterTitle">What happens now</h2>
+    <ol class="steps">
+      <li><strong>A small browser window pops up in the corner</strong>
+        That’s one of your fake people looking around. Leave it alone and keep doing your own thing.</li>
+      <li><strong>You can close the Furphy window</strong>
+        It keeps working. To get it back, click the 🎭 masks at the top of your screen, then “Open Furphy”.</li>
+      <li><strong>Come back later to see the damage</strong>
+        The numbers show how much rubbish you’ve fed the data collectors.</li>
+      <li><strong>Want it to stop?</strong>
+        Press “Stop”. To turn Furphy off completely, click the 🎭 masks, then “Quit Furphy”.</li>
+    </ol>
+    <p class="dim">Your own browsing is never touched. Furphy never logs in, buys anything or clicks ads.</p>
+    <div class="buttons"><button id="gotIt">Got it</button></div>
+  </dialog>
+
+  <div class="card havoc">
+    <div>Havoc level: <strong id="level"></strong></div>
+    <div class="meter"><i id="meter"></i></div>
+    <div class="dim" id="next"></div>
+  </div>
+
+  <div class="grid tiles" id="tiles"></div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Your fake people</h2>
+      <div class="people" id="people"></div>
+      <div class="controls">
+        <label>Pages each
+          <select id="pages"><option>2</option><option selected>6</option><option>10</option><option>20</option></select>
+        </label>
+        <label><input type="checkbox" id="forever" checked> Keep going all day</label>
+        <button id="go">Go</button>
+        <button id="stop" class="plain">Stop</button>
+        <span class="dim" id="estimate"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>🪙 Find it cheaper</h2>
+      <form class="shop" id="shopForm">
+        <input id="query" placeholder="What are you after? e.g. Makita 18V drill" aria-label="Product to search for">
+        <button>Shop as Scrooge</button>
+      </form>
+      <ol class="tips">
+        <li>Check the price history on BuyWisely. A “sale” price is often the usual price.</li>
+        <li>Before you buy, click through ShopBack for cashback.</li>
+        <li>Look for the shop’s new-customer code, usually offered for joining their email list.</li>
+        <li>Compare the price with your normal browser, and buy wherever it’s lower.</li>
+      </ol>
+      <div class="dim">Opens a separate window starting with Scrooge’s bargain-hunting history. Furphy never browses with it, and it starts afresh each time you close it, logins included. Looking like a cheapskate isn’t proven to lower prices; comparing is what saves money.</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>🏷️ Who gets the cheapest price?</h2>
+      <form class="shop" id="priceForm">
+        <input id="priceUrl" placeholder="Paste a product page address, e.g. https://www.jbhifi.com.au/products/…" aria-label="Product page address" required>
+        <button id="priceGo">Test the price</button>
+      </form>
+      <div class="dim" id="priceNote">Each fake person opens the page, plus two total strangers. Takes about 3 minutes.</div>
+      <div id="verdict"></div>
+      <div class="scroll"><table id="priceTable" hidden><thead><tr><th>Who</th><th class="n">Price shown</th><th>Proof</th></tr></thead><tbody id="priceRows"></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <details class="card" id="console">
+      <summary>🔍 Console: see exactly what Furphy is doing</summary>
+      <div>Every page it opens and every address that page contacts, as it happens.</div>
+      <ul class="never">
+        <li>It never logs in, types into a website, buys anything or clicks ads.</li>
+        <li>It never opens your own browser history, passwords or files. Each fake person has their own empty browser folder.</li>
+        <li>It sends nothing about you to anyone, including the person who made it.</li>
+      </ul>
+      <pre id="log" tabindex="0" aria-label="Activity log"></pre>
+    </details>
+  </div>
+
+  <div class="grid two">
+    <div class="card">
+      <h2>Happening now</h2>
+      <div id="doing"></div>
+      <div class="url dim" id="url"></div>
+      <div id="session" class="dim"></div>
+      <img id="shot" alt="What the fake person is looking at" hidden>
+    </div>
+    <div class="card">
+      <h2>Who swallowed the most</h2>
+      <div id="companies"></div>
+    </div>
+  </div>
+
+  <div class="grid two">
+    <div class="card"><h2>Damage by person</h2><div id="byPersona"></div></div>
+    <div class="card"><h2>Tracker pings per day</h2><div class="days" id="days"></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card scroll">
+      <h2>Latest pages</h2>
+      <table><thead><tr><th>When</th><th>Who</th><th>Page</th><th>Result</th><th class="n">Pings</th></tr></thead><tbody id="recent"></tbody></table>
+    </div>
+  </div>
+
+  <p class="dim">A "tracker ping" is one request your fake person's browser made to a known tracking company. It shows what was sent to them, not what they believed. Your own Chrome profile is never touched. It uses your internet connection all day (so not for capped plans), and some websites may ask you to prove you’re not a robot more often. Browsing with: <strong id="browser"></strong>.</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const num = (n) => n.toLocaleString('en-AU');
+const size = (b) => b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(0)} KB` : `${(b / 1048576).toFixed(1)} MB`;
+const LEVELS = [[0, 'Not started'], [1, 'Little white lie'], [250, 'Tall tale'], [1000, 'Proper furphy'], [5000, 'Absolute bull dust'], [20000, 'Data broker’s nightmare'], [100000, 'National incident']];
+
+let people = [];
+const picked = new Set();
+let shotVersion = 0;
+
+function bars(box, rows, empty) {
+  const max = Math.max(1, ...rows.map((r) => r[1]));
+  box.replaceChildren(...(rows.length ? rows.map(([name, n]) => {
+    const bar = el('i'); bar.style.width = `${(n / max) * 100}%`;
+    return el('div', { className: 'row' }, el('span', { textContent: name }), el('span', {}, bar), el('em', { textContent: num(n) }));
+  }) : [el('div', { className: 'dim', textContent: empty })]));
+}
+
+const money = (n) => n.toLocaleString('en-AU', { style: 'currency', currency: 'AUD' });
+let priceDrawn = '';
+
+function verdictFor(t) {
+  if (t.running) return `Checking… ${t.rows.filter((r) => !['waiting', 'looking'].includes(r.result)).length} of ${t.rows.length} done.`;
+  const found = t.rows.filter((r) => r.result === 'ok');
+  if (found.length < 2) return 'Couldn’t read enough prices on that page to compare. Try another shop.';
+  const low = Math.min(...found.map((r) => r.price));
+  const high = Math.max(...found.map((r) => r.price));
+  if (low === high) return `Everyone who saw a price got the same one: ${money(low)}. No sign of profile pricing here.`;
+  const strangers = found.filter((r) => r.key.startsWith('stranger'));
+  if (strangers.length === 2 && strangers[0].price !== strangers[1].price) {
+    return `The two strangers got different prices, so it’s jumping around by itself (${money(low)} to ${money(high)}). Can’t blame the profiles.`;
+  }
+  const winners = found.filter((r) => r.price === low).map((r) => r.name).join(', ');
+  return `Prices differ by ${money(high - low)}. Cheapest: ${winners} at ${money(low)}. Check the pictures, then test again to be sure.`;
+}
+
+function renderPriceTest(t) {
+  $('priceGo').disabled = Boolean(t?.running);
+  const now = JSON.stringify(t);
+  if (!t || now === priceDrawn) return;
+  priceDrawn = now;
+  $('priceTable').hidden = false;
+  $('verdict').textContent = verdictFor(t);
+  $('priceNote').replaceChildren(el('a', { href: t.url, target: '_blank', rel: 'noreferrer', textContent: t.title || t.url }));
+  const found = t.rows.filter((r) => r.result === 'ok').map((r) => r.price);
+  const low = Math.min(...found);
+  const differ = low !== Math.max(...found);
+  const says = { waiting: 'Waiting', looking: 'Looking…', blocked: 'Refused', noprice: 'No price found', missing: 'Page not found', failed: 'Didn’t load' };
+  $('priceRows').replaceChildren(...t.rows.map((r) => el('tr', { className: !t.running && differ && r.price === low ? 'cheapest' : '' },
+    el('td', { textContent: `${r.emoji} ${r.name}` }),
+    el('td', { className: 'n', textContent: r.result === 'ok' ? money(r.price) : says[r.result] }),
+    el('td', {}, ['ok', 'blocked', 'noprice', 'missing'].includes(r.result)
+      ? el('a', { href: `/price/${r.key}.jpg?v=${encodeURIComponent(t.at)}`, target: '_blank', textContent: 'See what they saw' }) : ''))));
+}
+
+// The Mac app listens here; in an ordinary browser there's no such thing.
+const app = window.webkit?.messageHandlers?.furphy;
+let welcomed = false;
+
+function renderSetup(firstRun, browser, found) {
+  $('chromeStatus').textContent = found ? `✅ You’ve got ${browser}. Nothing to do.` : 'You don’t have it yet. Install it, then come back here.';
+  $('getChrome').hidden = found;
+  $('start').disabled = !found;
+  $('loginChoice').hidden = !app;
+  if (!welcomed && (firstRun || !found)) { welcomed = true; $('welcome').showModal(); }
+}
+
+function render({ personas, browser, browserFound, firstRun, live, stats, priceTest }) {
+  renderSetup(firstRun, browser, browserFound);
+  renderPriceTest(priceTest);
+  $('browser').textContent = browser;
+  if (!people.length) { people = personas; people.forEach((p) => picked.add(p.id)); }
+  const name = (id) => { const p = people.find((x) => x.id === id); return p ? `${p.emoji} ${p.name}` : id; };
+  const t = stats.totals;
+
+  let i = LEVELS.findLastIndex(([min]) => t.pings >= min);
+  $('level').textContent = LEVELS[i][1];
+  const next = LEVELS[i + 1];
+  $('meter').style.width = next ? `${((t.pings - LEVELS[i][0]) / (next[0] - LEVELS[i][0])) * 100}%` : '100%';
+  $('next').textContent = next ? `${num(next[0] - t.pings)} more pings to reach “${next[1]}”` : 'Top level. Have a lie down.';
+
+  const tiles = [
+    [num(t.pings), 'tracker pings fed'],
+    [num(stats.companies.length), 'tracking companies fed'],
+    [size(t.bytesSent), 'of rubbish sent to them'],
+    [num(t.pages), 'fake pages browsed'],
+    [num(stats.cookies.tracking), `tracking cookies held (${num(stats.cookies.total)} cookies in all)`],
+    [`${Math.round(t.seconds / 60)} min`, 'of fake browsing'],
+    [num(t.blocked + t.failed), 'pages that refused or failed'],
+  ];
+  $('tiles').replaceChildren(...tiles.map(([v, label]) => el('div', { className: 'card tile' }, el('b', { textContent: v }), el('span', { className: 'dim', textContent: label }))));
+
+  $('people').replaceChildren(...people.map((p) => {
+    const box = el('input', { type: 'checkbox', checked: picked.has(p.id), disabled: live.running });
+    box.onchange = () => { box.checked ? picked.add(p.id) : picked.delete(p.id); refresh(); };
+    return el('label', { className: 'person' + (live.persona === p.id ? ' active' : '') }, box, el('span', { textContent: p.emoji }),
+      el('div', {}, el('strong', { textContent: p.name }), el('div', { className: 'dim', textContent: p.bio })));
+  }));
+  $('go').disabled = live.running || !picked.size || !browserFound;
+  $('stop').disabled = !live.running;
+  $('pages').disabled = live.running;
+  $('forever').disabled = live.running;
+  if (live.running) $('forever').checked = live.continuous;
+  $('estimate').textContent = live.running
+    ? (live.continuous ? `Running until you press Stop. ${num(live.done)} pages this session.` : `${live.done} of ${live.planned} pages done`)
+    : $('forever').checked ? 'Runs until you press Stop, with short rests.'
+    : `${picked.size * $('pages').value} pages, roughly ${Math.max(1, Math.round(picked.size * $('pages').value * 15 / 60))} min`;
+
+  $('doing').textContent = (live.persona ? name(live.persona) + ': ' : '') + live.doing + (live.error ? ` (${live.error})` : '');
+  $('url').textContent = live.url ?? '';
+  const fed = Object.entries(live.companies).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c, n]) => `${c} ${n}`).join(', ');
+  $('session').textContent = live.pings ? `This run: ${num(live.pings)} pings (${fed})` : '';
+  if (live.shotVersion && live.shotVersion !== shotVersion) {
+    shotVersion = live.shotVersion;
+    $('shot').src = `/shot.jpg?v=${shotVersion}`;
+    $('shot').hidden = false;
+  }
+
+  bars($('companies'), stats.companies.slice(0, 12), 'Nobody yet. Press Go.');
+  bars($('byPersona'), people.map((p) => [name(p.id), stats.byPersona[p.id].pings]), '');
+
+  const max = Math.max(1, ...stats.byDay.map((d) => d[1]));
+  $('days').replaceChildren(...stats.byDay.map(([day, n]) => {
+    const bar = el('i'); bar.style.height = `${(n / max) * 95}px`;
+    return el('div', {}, el('span', { textContent: num(n) }), bar, el('span', { textContent: day.slice(8) + '/' + day.slice(5, 7) }));
+  }));
+
+  $('recent').replaceChildren(...stats.recent.map((v) => el('tr', {},
+    el('td', { textContent: new Date(v.at).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) }),
+    el('td', { textContent: name(v.persona) }),
+    el('td', { className: 'page', title: v.url }, el('a', { href: v.url, target: '_blank', rel: 'noreferrer', textContent: v.title || v.url })),
+    el('td', { textContent: { ok: 'Browsed', blocked: 'Refused', failed: 'Failed' }[v.result] }),
+    el('td', { className: 'n', textContent: num(Object.values(v.trackers).reduce((a, b) => a + b, 0)) }))));
+}
+
+let logDrawn = '';
+async function refreshLog() {
+  if (!$('console').open) return;
+  const entries = await (await fetch('/api/log')).json();
+  const text = entries.map((e) => `${new Date(e.at).toLocaleTimeString('en-AU')}  ${e.text}`).join('\n') || 'Nothing yet. Press Go.';
+  if (text === logDrawn) return;
+  logDrawn = text;
+  const box = $('log');
+  const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40; // don't yank you away while reading
+  box.textContent = text;
+  if (atEnd) box.scrollTop = box.scrollHeight;
+}
+$('console').ontoggle = refreshLog;
+
+async function refresh() {
+  try { render(await (await fetch('/api/state')).json()); await refreshLog(); }
+  catch { $('doing').textContent = 'Furphy isn’t running. Quit it and open it again.'; }
+}
+const post = (url, body) => fetch(url, { method: 'POST', headers: { 'X-Furphy': '1' }, body: JSON.stringify(body ?? {}) }).then(refresh);
+$('go').onclick = () => post('/api/start', { ids: [...picked], pages: Number($('pages').value), continuous: $('forever').checked });
+$('stop').onclick = () => post('/api/stop');
+$('start').onclick = () => {
+  if (app && $('atLogin').checked) app.postMessage('openAtLogin');
+  $('welcome').close();
+  $('after').showModal();
+  post('/api/start', { ids: people.map((p) => p.id), pages: 6, continuous: true });
+};
+$('later').onclick = () => $('welcome').close();
+$('help').onclick = () => $('after').showModal();
+$('gotIt').onclick = () => $('after').close();
+$('priceForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const res = await fetch('/api/pricetest', { method: 'POST', headers: { 'X-Furphy': '1' }, body: JSON.stringify({ url: $('priceUrl').value }) });
+  if (!res.ok) $('verdict').textContent = await res.text();
+  refresh();
+};
+$('shopForm').onsubmit = (e) => { e.preventDefault(); post('/api/shop', { query: $('query').value }); };
+$('pages').onchange = refresh;
+$('forever').onchange = refresh;
+refresh();
+setInterval(refresh, 1500);
+</script>
+</body>
+</html>
