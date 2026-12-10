@@ -4,6 +4,8 @@
 
 It's a free Mac app that browses Australian websites as six made-up people: grey nomads, a yoga teacher, a FIFO worker, a mum-to-be, a lawn fanatic and an absolute cheapskate. Tracking companies collect their habits too, and you get to watch how much they swallowed.
 
+Website: [spinifexapps.com/furphy.html](https://spinifexapps.com/furphy.html)
+
 ## Get started
 
 1. Download **Furphy.dmg** from the [latest release](../../releases/latest).
