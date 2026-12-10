@@ -72,6 +72,10 @@ mac/build.sh            # build and sign
 mac/build.sh notarise   # also get Apple's approval and make dist/Furphy.dmg
 ```
 
+## What's new
+
+See the [change log](CHANGELOG.md).
+
 ## Licence
 
 [MIT](LICENSE). Free to use, change and share.
