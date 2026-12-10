@@ -52,6 +52,13 @@
   tr.cheapest td { color:var(--accent); font-weight:700; }
   header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
   header button { white-space:nowrap; }
+  .cardTop { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+  .cardTop h2 { margin:0; }
+  .person button { padding:2px 10px; font-size:12px; margin-top:6px; }
+  #maker label { display:block; font-weight:600; margin-top:12px; }
+  #maker input, #maker select, #maker textarea { display:block; width:100%; margin-top:4px; font:inherit; font-weight:400; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+  #maker .buttons { margin-top:16px; }
+  #makerError { color:var(--accent); font-weight:600; margin-top:10px; }
   summary { cursor:pointer; font-weight:700; font-size:15px; }
   .never { margin:10px 0; padding-left:20px; }
   #log { height:340px; overflow:auto; margin:10px 0 0; padding:12px; border-radius:8px; background:#111; color:#d6f5d6; font:12px/1.6 ui-monospace, Menlo, monospace; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; }
@@ -112,6 +119,28 @@
     <div class="buttons"><button id="gotIt">Got it</button></div>
   </dialog>
 
+  <dialog id="maker" aria-labelledby="makerTitle">
+    <h2 id="makerTitle">Make your own fake person</h2>
+    <div class="dim">The sillier and more different from you, the better.</div>
+    <form id="makerForm">
+      <label>Name <input id="mName" maxlength="30" placeholder="e.g. Shazza"></label>
+      <label>Picture
+        <select id="mEmoji"></select>
+      </label>
+      <label>A bit about them (optional) <input id="mBio" maxlength="120" placeholder="e.g. Breeds budgies. Owns a jet ski, has never seen the sea."></label>
+      <label>Websites they visit, one per line
+        <textarea id="mSites" rows="6" placeholder="petbarn.com.au&#10;bcf.com.au&#10;spotlightstores.com&#10;caravanworld.com.au"></textarea>
+      </label>
+      <div class="dim">Five or more works best. Shops and magazines have the most trackers. Furphy never logs in, so skip anything that needs it.</div>
+      <div id="makerError" role="alert"></div>
+      <div class="buttons">
+        <button>Save</button>
+        <button type="button" class="plain" id="mCancel">Cancel</button>
+        <button type="button" class="plain" id="mRemove">Remove this person</button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="card havoc">
     <div>Havoc level: <strong id="level"></strong></div>
     <div class="meter"><i id="meter"></i></div>
@@ -122,7 +151,7 @@
 
   <div class="grid">
     <div class="card">
-      <h2>Your fake people</h2>
+      <div class="cardTop"><h2>Your fake people</h2><button class="plain" id="newPerson">+ Make your own</button></div>
       <div class="people" id="people"></div>
       <div class="controls">
         <label>Pages each
@@ -216,6 +245,7 @@ const LEVELS = [[0, 'Not started'], [1, 'Little white lie'], [250, 'Tall tale'],
 
 let people = [];
 const picked = new Set();
+const known = new Set();
 let shotVersion = 0;
 
 function bars(box, rows, empty) {
@@ -279,8 +309,10 @@ function render({ personas, browser, browserFound, firstRun, live, stats, priceT
   renderSetup(firstRun, browser, browserFound);
   renderPriceTest(priceTest);
   $('browser').textContent = browser;
-  if (!people.length) { people = personas; people.forEach((p) => picked.add(p.id)); }
-  const name = (id) => { const p = people.find((x) => x.id === id); return p ? `${p.emoji} ${p.name}` : id; };
+  people = personas;
+  for (const p of people) if (!known.has(p.id)) { known.add(p.id); picked.add(p.id); } // new people start ticked
+  for (const id of picked) if (!people.some((p) => p.id === id)) picked.delete(id);
+  const name = (id) => { const p = people.find((x) => x.id === id); return p ? `${p.emoji} ${p.name}` : 'Someone you removed'; };
   const t = stats.totals;
 
   let i = LEVELS.findLastIndex(([min]) => t.pings >= min);
@@ -303,8 +335,9 @@ function render({ personas, browser, browserFound, firstRun, live, stats, priceT
   $('people').replaceChildren(...people.map((p) => {
     const box = el('input', { type: 'checkbox', checked: picked.has(p.id), disabled: live.running });
     box.onchange = () => { box.checked ? picked.add(p.id) : picked.delete(p.id); refresh(); };
-    return el('label', { className: 'person' + (live.persona === p.id ? ' active' : '') }, box, el('span', { textContent: p.emoji }),
-      el('div', {}, el('strong', { textContent: p.name }), el('div', { className: 'dim', textContent: p.bio })));
+    const about = el('div', {}, el('strong', { textContent: p.name }), el('div', { className: 'dim', textContent: p.bio }));
+    if (p.custom) about.append(el('button', { type: 'button', className: 'plain', textContent: 'Edit', onclick: () => openMaker(p) }));
+    return el('label', { className: 'person' + (live.persona === p.id ? ' active' : '') }, box, el('span', { textContent: p.emoji }), about);
   }));
   $('go').disabled = live.running || !picked.size || !browserFound;
   $('stop').disabled = !live.running;
@@ -327,7 +360,7 @@ function render({ personas, browser, browserFound, firstRun, live, stats, priceT
   }
 
   bars($('companies'), stats.companies.slice(0, 12), 'Nobody yet. Press Go.');
-  bars($('byPersona'), people.map((p) => [name(p.id), stats.byPersona[p.id].pings]), '');
+  bars($('byPersona'), people.map((p) => [name(p.id), stats.byPersona[p.id]?.pings ?? 0]), '');
 
   const max = Math.max(1, ...stats.byDay.map((d) => d[1]));
   $('days').replaceChildren(...stats.byDay.map(([day, n]) => {
@@ -372,6 +405,41 @@ $('start').onclick = () => {
 };
 $('later').onclick = () => $('welcome').close();
 $('help').onclick = () => $('after').showModal();
+
+const FACES = ['🙂', '👵', '👴', '👩', '👨', '🧔', '👱', '🤠', '🧙', '🦸', '🧑‍🌾', '🧑‍🍳', '🎣', '🏄', '🐶', '🦜', '👽', '🤖'];
+$('mEmoji').append(...FACES.map((face) => el('option', { textContent: face })));
+let editing = null;
+
+function openMaker(p) {
+  editing = p?.id ?? null;
+  $('makerTitle').textContent = p ? `Change ${p.name}` : 'Make your own fake person';
+  $('mName').value = p?.name ?? '';
+  $('mEmoji').value = p?.emoji ?? FACES[0];
+  $('mBio').value = p?.bio ?? '';
+  $('mSites').value = p?.sites.join('\n') ?? '';
+  $('makerError').textContent = '';
+  $('mRemove').hidden = !p;
+  $('mRemove').textContent = 'Remove this person';
+  $('maker').showModal();
+}
+
+async function sendMaker(url, body) {
+  const res = await fetch(url, { method: 'POST', headers: { 'X-Furphy': '1' }, body: JSON.stringify(body) });
+  if (!res.ok) { $('makerError').textContent = await res.text(); return; }
+  $('maker').close();
+  refresh();
+}
+$('newPerson').onclick = () => openMaker();
+$('mCancel').onclick = () => $('maker').close();
+$('makerForm').onsubmit = (e) => {
+  e.preventDefault();
+  sendMaker('/api/persona', { id: editing, name: $('mName').value, emoji: $('mEmoji').value, bio: $('mBio').value, sites: $('mSites').value });
+};
+// Press twice to remove, so one slip doesn't lose someone.
+$('mRemove').onclick = () => {
+  if ($('mRemove').textContent !== 'Really remove?') { $('mRemove').textContent = 'Really remove?'; return; }
+  sendMaker('/api/persona/remove', { id: editing });
+};
 $('gotIt').onclick = () => $('after').close();
 $('priceForm').onsubmit = async (e) => {
   e.preventDefault();

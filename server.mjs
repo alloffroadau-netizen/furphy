@@ -2,7 +2,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { personas, browser, live, run, stop, settings, saveSettings, readJson, openShop, activity, HOME, VISITS_FILE, COOKIES_FILE } from './engine.mjs';
+import { personas, browser, live, run, stop, settings, saveSettings, readJson, openShop, activity, savePersona, removePersona, HOME, VISITS_FILE, COOKIES_FILE } from './engine.mjs';
 
 import * as prices from './pricetest.mjs';
 
@@ -16,7 +16,7 @@ const reset = () => {
     offset: 0,
     totals: { pages: 0, blocked: 0, failed: 0, pings: 0, bytesSent: 0, requests: 0, seconds: 0 },
     companies: {},
-    byPersona: Object.fromEntries(personas.map((p) => [p.id, { pages: 0, pings: 0 }])),
+    byPersona: {},
     byDay: {},
     recent: [],
   };
@@ -32,10 +32,9 @@ function add(v) {
   totals.requests += v.requests;
   totals.seconds += v.seconds;
   for (const [name, n] of Object.entries(v.trackers)) companies[name] = (companies[name] ?? 0) + n;
-  if (byPersona[v.persona]) {
-    byPersona[v.persona].pings += pings;
-    if (v.result === 'ok') byPersona[v.persona].pages++;
-  }
+  byPersona[v.persona] ??= { pages: 0, pings: 0 };
+  byPersona[v.persona].pings += pings;
+  if (v.result === 'ok') byPersona[v.persona].pages++;
   const day = new Date(v.at).toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
   byDay[day] = (byDay[day] ?? 0) + pings;
   recent.unshift(v);
@@ -93,7 +92,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && pathname === '/api/log') return send(res, 200, 'application/json', JSON.stringify(activity));
   if (req.method === 'GET' && pathname === '/shot.jpg' && live.shot) return send(res, 200, 'image/jpeg', live.shot);
 
-  const picture = pathname.match(/^\/price\/([a-z-]+)\.jpg$/);
+  const picture = pathname.match(/^\/price\/([a-z0-9-]+)\.jpg$/);
   if (req.method === 'GET' && picture) {
     const file = path.join(HOME, 'data', 'pricetest', `${picture[1]}.jpg`);
     return fs.existsSync(file) ? send(res, 200, 'image/jpeg', fs.readFileSync(file)) : send(res, 404, 'text/plain', 'Not found');
@@ -105,6 +104,20 @@ const server = http.createServer((req, res) => {
       saveSettings({ ...settings(), continuous: false });
       stop();
       return send(res, 200, 'application/json', '{}');
+    }
+    if (pathname === '/api/persona' || pathname === '/api/persona/remove') {
+      let body = '';
+      req.setEncoding('utf8');
+      req.on('data', (c) => { body += c; if (body.length > 10000) req.destroy(); });
+      req.on('end', () => {
+        try {
+          const input = JSON.parse(body);
+          if (pathname.endsWith('/remove')) removePersona(input.id);
+          else savePersona(input);
+          send(res, 200, 'application/json', '{}');
+        } catch (err) { send(res, 400, 'text/plain; charset=utf-8', err.message); }
+      });
+      return;
     }
     if (pathname === '/api/shop') {
       let body = '';

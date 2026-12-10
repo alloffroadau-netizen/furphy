@@ -24,6 +24,7 @@ Tested on Apple silicon Macs. It includes an Intel version that hasn't been trie
 
 - Opens web pages, scrolls them, and sometimes follows one link on the same site.
 - Rests 2 to 5 minutes between people, so no website gets hammered.
+- **Make your own:** invent a fake person and choose which websites they visit.
 - Counts the tracking companies each page contacts.
 - **Find it cheaper:** opens price comparison searches for you in a separate window.
 - **Who gets the cheapest price?** Opens one product page as each person, plus two strangers, and shows you the price each was given.
@@ -52,7 +53,7 @@ Furphy doesn't hide your IP address. The fake people use the same internet conne
 | `pricetest.mjs` | The price test |
 | `server.mjs` | The dashboard's local server, only reachable from your own Mac |
 | `dashboard.html` | What you see in the app |
-| `personas.json` | The six people and the websites they visit |
+| `personas.json` | The six built-in people and the websites they visit |
 | `trackers.json` | The tracking companies it counts |
 | `mac/main.swift` | The Mac app around it |
 

@@ -23,7 +23,62 @@ const WINDOW = { width: 500, height: 400 }; // about as small as Chromium allows
 export const readJson = (file, fallback) => {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 };
-export const personas = readJson(path.join(ROOT, 'personas.json'), []);
+// The built-in people, plus any you've made yourself.
+const MINE_FILE = path.join(DATA, 'my-personas.json');
+export const personas = [...readJson(path.join(ROOT, 'personas.json'), []), ...readJson(MINE_FILE, [])];
+let selected = []; // who is taking turns in the current run
+
+const saveMine = () => {
+  fs.mkdirSync(DATA, { recursive: true });
+  fs.writeFileSync(MINE_FILE, JSON.stringify(personas.filter((p) => p.custom), null, 2));
+};
+
+// "bunnings.com.au" is fine; so is a full address. Only real, public websites.
+function website(line) {
+  try {
+    const url = new URL(/^https?:\/\//i.test(line) ? line : `https://${line}`);
+    if (!/\.[a-z]{2,}$/i.test(url.hostname) || /\.(local|localhost|internal)$/i.test(url.hostname)) throw new Error();
+    url.protocol = 'https:';
+    url.username = url.password = '';
+    return url.href;
+  } catch {
+    throw new Error(`“${line}” doesn’t look like a website. Try something like bunnings.com.au`);
+  }
+}
+
+// Adds one of your own people, or changes one. Error messages are shown to the user.
+export function savePersona({ id, name, emoji, bio, sites }) {
+  const clean = (text, max) => String(text ?? '').trim().slice(0, max);
+  const lines = String(sites ?? '').split(/\s+/).filter(Boolean).slice(0, 50);
+  if (!clean(name, 30)) throw new Error('Give them a name.');
+  if (!lines.length) throw new Error('Add at least one website they’d visit.');
+  const details = { name: clean(name, 30), emoji: clean(emoji, 8) || '🙂', bio: clean(bio, 120), sites: lines.map(website) };
+  if (id) {
+    const existing = personas.find((p) => p.id === id && p.custom);
+    if (!existing) throw new Error('That person no longer exists.');
+    Object.assign(existing, details);
+  } else {
+    id = `my-${Date.now().toString(36)}`;
+    personas.push({ id, ...details, custom: true });
+    selected.push(id); // joins in if Furphy is already running
+  }
+  saveMine();
+  log(`You saved your own person: ${details.name}, who visits ${details.sites.join(', ')}`);
+  return id;
+}
+
+export function removePersona(id) {
+  const i = personas.findIndex((p) => p.id === id && p.custom);
+  if (i < 0) return;
+  if (live.persona === id) throw new Error('They’re out browsing right now. Press Stop first.');
+  const [gone] = personas.splice(i, 1);
+  saveMine();
+  fs.rmSync(path.join(HOME, 'profiles', gone.id), { recursive: true, force: true });
+  const jar = readJson(COOKIES_FILE, {});
+  delete jar[gone.id];
+  fs.writeFileSync(COOKIES_FILE, JSON.stringify(jar));
+  log(`You removed ${gone.name}.`);
+}
 const trackers = Object.entries(readJson(path.join(ROOT, 'trackers.json'), {}));
 
 // What the dashboard's console shows. Kept in memory only, newest last.
@@ -377,17 +432,19 @@ export function saveSettings(value) {
 // continuous: keep going, with a rest between people so no site gets hammered.
 export async function run(personaIds, pagesEach, continuous = false) {
   if (live.running) return;
-  const chosen = personas.filter((p) => personaIds.includes(p.id));
-  if (!chosen.length) return;
+  selected = [...personaIds];
+  const chosen = () => personas.filter((p) => selected.includes(p.id));
+  if (!chosen().length) return;
   fs.mkdirSync(DATA, { recursive: true });
   Object.assign(live, {
     running: true, stopping: false, continuous, pings: 0, companies: {}, error: null,
-    done: 0, planned: chosen.length * pagesEach,
+    done: 0, planned: chosen().length * pagesEach,
   });
   try {
     do {
-      for (const [i, persona] of shuffle(chosen).entries()) {
+      for (const persona of shuffle(chosen())) {
         if (live.stopping) break;
+        if (!personas.includes(persona)) continue; // removed since this round began
         Object.assign(live, { persona: persona.id, url: null, title: null, error: null, doing: `Waking up ${persona.name}…` });
         try {
           await browse(persona, pagesEach);
@@ -403,7 +460,7 @@ export async function run(personaIds, pagesEach, continuous = false) {
           await sleep(minutes * 60000);
         }
       }
-    } while (continuous && !live.stopping);
+    } while (continuous && !live.stopping && chosen().length);
     live.doing = live.stopping ? 'Stopped.' : 'All done. The harvesters have been fed.';
     log(live.doing);
   } catch (err) {
