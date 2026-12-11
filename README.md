@@ -2,7 +2,7 @@
 
 **Websites quietly collect information about you. Furphy feeds them a load of rubbish.**
 
-It's a free Mac app that browses Australian websites as six made-up people: grey nomads, a yoga teacher, a FIFO worker, a mum-to-be, a lawn fanatic and an absolute cheapskate. Tracking companies collect their habits too, and you get to watch how much they swallowed.
+It's a free Mac app that browses Australian websites as eleven made-up people, including grey nomads, a FIFO worker, a lawn fanatic, a knitting great-grandmother and an absolute cheapskate. Tracking companies collect their habits too, and you get to watch how much they swallowed.
 
 Website: [spinifexapps.com/furphy.html](https://spinifexapps.com/furphy.html)
 
@@ -27,6 +27,7 @@ Tested on Apple silicon Macs. It includes an Intel version that hasn't been trie
 - Opens web pages, scrolls them, and sometimes follows one link on the same site.
 - Rests 2 to 5 minutes between people, so no website gets hammered.
 - **Make your own:** invent a fake person and choose which websites they visit.
+- **Twin Maker:** makes fake versions of you (your name, a made-up address, birthday and phone number) to type into forms that ask for too much, and records who got which one. Don't use them with banks, government, insurers or anyone else you're legally required to tell the truth.
 - Counts the tracking companies each page contacts.
 - **Find it cheaper:** opens price comparison searches for you in a separate window.
 - **Who gets the cheapest price?** Opens one product page as each person, plus two strangers, and shows you the price each was given.
@@ -53,9 +54,10 @@ Furphy doesn't hide your IP address. The fake people use the same internet conne
 | --- | --- |
 | `engine.mjs` | Everything the fake people do |
 | `pricetest.mjs` | The price test |
+| `twins.mjs` | Twin Maker |
 | `server.mjs` | The dashboard's local server, only reachable from your own Mac |
 | `dashboard.html` | What you see in the app |
-| `personas.json` | The six built-in people and the websites they visit |
+| `personas.json` | The built-in people and the websites they visit |
 | `trackers.json` | The tracking companies it counts |
 | `mac/main.swift` | The Mac app around it |
 

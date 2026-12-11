@@ -30,6 +30,7 @@
   button:disabled { opacity:.4; cursor:default; }
   button.plain { background:var(--line); color:var(--ink); }
   select { font:inherit; padding:6px; }
+  img[hidden] { display:none !important; }
   img { width:100%; border-radius:8px; border:1px solid var(--line); display:block; margin-top:10px; }
   .url { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .row { display:grid; grid-template-columns:130px 1fr 60px; gap:8px; align-items:center; margin:5px 0; }
@@ -59,6 +60,15 @@
   #maker input, #maker select, #maker textarea { display:block; width:100%; margin-top:4px; font:inherit; font-weight:400; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
   #maker .buttons { margin-top:16px; }
   #makerError { color:var(--accent); font-weight:600; margin-top:10px; }
+  #twinName, #twinFind { flex:1 1 220px; }
+  #twinFind { width:100%; margin-top:12px; font:inherit; padding:9px 12px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+  #twinError { color:var(--accent); font-weight:600; }
+  .twin { border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:12px; }
+  .twin .field { display:grid; grid-template-columns:90px 1fr auto; gap:8px; align-items:center; margin:4px 0; }
+  .twin .field span:nth-child(2) { user-select:text; overflow-wrap:anywhere; }
+  .twin button { padding:3px 12px; font-size:12px; }
+  .twin input { grid-column:2 / -1; font:inherit; padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+  .twin .foot { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap; }
   summary { cursor:pointer; font-weight:700; font-size:15px; }
   .never { margin:10px 0; padding-left:20px; }
   #log { height:340px; overflow:auto; margin:10px 0 0; padding:12px; border-radius:8px; background:#111; color:#d6f5d6; font:12px/1.6 ui-monospace, Menlo, monospace; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; }
@@ -192,6 +202,26 @@
       <div class="dim" id="priceNote">Each fake person opens the page, plus two total strangers. Takes about 3 minutes.</div>
       <div id="verdict"></div>
       <div class="scroll"><table id="priceTable" hidden><thead><tr><th>Who</th><th class="n">Price shown</th><th>Proof</th></tr></thead><tbody id="priceRows"></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>👯 Twin Maker</h2>
+      <div>Fake versions of you: your name, everything else made up. When a shop or giveaway wants details it doesn’t need, give it a twin.</div>
+      <form class="shop" id="twinForm" style="margin-top:10px">
+        <input id="twinName" placeholder="Your name" aria-label="Your name" maxlength="60">
+        <button>Make a twin</button>
+      </form>
+      <div id="twinError" role="alert"></div>
+      <ul class="never">
+        <li>Use a different email alias for each company (Apple calls it “Hide My Email”). When junk arrives, you’ll know who passed your details on.</li>
+        <li><strong>Never use a twin</strong> with banks, government, Medicare, insurers, your phone or power company, employers or lenders. That can be fraud.</li>
+        <li>The phone numbers are ones set aside for films and TV, so nobody gets your calls. Check the street doesn’t exist before you use it.</li>
+      </ul>
+      <div class="dim">Stays on this Mac. Furphy never sends it anywhere or fills in forms for you.</div>
+      <input id="twinFind" placeholder="Got junk? Search for the email address or company" aria-label="Search your twins" hidden>
+      <div id="twins"></div>
     </div>
   </div>
 
@@ -375,6 +405,61 @@ function render({ personas, browser, browserFound, firstRun, live, stats, priceT
     el('td', { textContent: { ok: 'Browsed', blocked: 'Refused', failed: 'Failed' }[v.result] }),
     el('td', { className: 'n', textContent: num(Object.values(v.trackers).reduce((a, b) => a + b, 0)) }))));
 }
+
+let twinList = [];
+
+async function changeTwins(body) {
+  const res = await fetch('/api/twins', { method: 'POST', headers: { 'X-Furphy': '1' }, body: JSON.stringify(body) });
+  $('twinError').textContent = res.ok ? '' : await res.text();
+  if (res.ok) twinList = await res.json();
+  return res.ok;
+}
+
+function copyButton(text) {
+  const button = el('button', { type: 'button', className: 'plain', textContent: 'Copy' });
+  button.onclick = async () => {
+    await navigator.clipboard.writeText(text);
+    button.textContent = 'Copied';
+    setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+  };
+  return button;
+}
+
+function twinCard(t) {
+  const fields = [['Name', t.name], ['Street', t.street], ['Town', t.town], ['State', t.state], ['Postcode', t.postcode], ['Born', t.born], ['Mobile', t.phone]];
+  const note = (label, key, placeholder) => {
+    const input = el('input', { value: t[key], placeholder, ariaLabel: label });
+    input.onchange = () => { t[key] = input.value; changeTwins({ action: 'save', id: t.id, email: t.email, givenTo: t.givenTo }); };
+    return el('label', { className: 'field' }, el('span', { className: 'dim', textContent: label }), input);
+  };
+  const remove = el('button', { type: 'button', className: 'plain', textContent: 'Remove' });
+  remove.onclick = async () => {
+    if (remove.textContent !== 'Really remove?') { remove.textContent = 'Really remove?'; return; }
+    if (await changeTwins({ action: 'remove', id: t.id })) drawTwins();
+  };
+  const map = el('a', { href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${t.street}, ${t.town} ${t.state}`)}`, target: '_blank', rel: 'noreferrer', textContent: 'Check the street doesn’t exist' });
+  return el('div', { className: 'twin' },
+    ...fields.map(([label, value]) => el('div', { className: 'field' }, el('span', { className: 'dim', textContent: label }), el('span', { textContent: value }), copyButton(value))),
+    note('Email used', 'email', 'Paste the alias you made for this twin'),
+    note('Given to', 'givenTo', 'e.g. Pizza shop loyalty card'),
+    el('div', { className: 'foot' }, map, remove));
+}
+
+function drawTwins() {
+  const find = $('twinFind').value.trim().toLowerCase();
+  $('twinFind').hidden = twinList.length < 2;
+  if (twinList[0] && !$('twinName').value) $('twinName').value = twinList[0].name;
+  const shown = twinList.filter((t) => !find || `${t.email} ${t.givenTo} ${t.street} ${t.phone}`.toLowerCase().includes(find));
+  $('twins').replaceChildren(...shown.map(twinCard));
+}
+
+$('twinForm').onsubmit = async (e) => {
+  e.preventDefault();
+  $('twinFind').value = '';
+  if (await changeTwins({ action: 'new', name: $('twinName').value })) drawTwins();
+};
+$('twinFind').oninput = drawTwins;
+fetch('/api/twins').then((r) => r.json()).then((list) => { twinList = list; drawTwins(); }).catch(() => {});
 
 let logDrawn = '';
 async function refreshLog() {

@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 [ -f mac/local.sh ] && source mac/local.sh
 identity="${FURPHY_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | awk -F'"' '/Developer ID Application/{print $2; exit}')}"
 profile="${FURPHY_NOTARY_PROFILE:-furphy-notary}"
-version="1.3"
+version="1.4"
 work=dist/build
 app=$work/Furphy.app
 
@@ -21,7 +21,7 @@ done
 lipo -create $work/Furphy-arm64 $work/Furphy-x86_64 -output $app/Contents/MacOS/Furphy
 lipo -create vendor/arm64/bin/node vendor/x64/bin/node -output $app/Contents/MacOS/node
 
-cp engine.mjs server.mjs pricetest.mjs dashboard.html personas.json trackers.json $app/Contents/Resources/engine/
+cp engine.mjs server.mjs pricetest.mjs twins.mjs dashboard.html personas.json trackers.json $app/Contents/Resources/engine/
 cp vendor/arm64/LICENSE $app/Contents/Resources/Node-LICENSE.txt
 
 swiftc -swift-version 5 mac/icon.swift -o $work/makeicon

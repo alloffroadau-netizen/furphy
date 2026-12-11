@@ -1,5 +1,10 @@
 # Change log
 
+## 1.4 (11 December 2026)
+
+- Twin Maker: fake versions of you to give to websites that ask for more than they need, and a record of who got which one.
+- Five more fake people: Macca, Nanna Joan, Jayden, Kylie and Trev.
+
 ## 1.3 (11 December 2026)
 
 - Make your own fake people: give them a name, a picture and the websites they visit. Edit or remove them any time.

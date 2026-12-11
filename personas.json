@@ -97,5 +97,70 @@
       "https://www.ebay.com.au/deals",
       "https://www.choice.com.au/"
     ]
+  },
+  {
+    "id": "angler",
+    "name": "Macca",
+    "emoji": "🎣",
+    "bio": "Darwin. Has a boat, a second boat, and a story about a barra.",
+    "sites": [
+      "https://www.bcf.com.au/",
+      "https://www.tackleworld.com.au/",
+      "https://www.fishingworld.com.au/",
+      "https://www.compleatangler.com.au/",
+      "https://www.biggamefishing.com.au/",
+      "https://www.motorco.com.au/"
+    ]
+  },
+  {
+    "id": "nanna",
+    "name": "Nanna Joan",
+    "emoji": "🧶",
+    "bio": "Toowoomba, 82. Knitting for great-grandchildren faster than they arrive.",
+    "sites": [
+      "https://www.lincraft.com.au/",
+      "https://www.spotlightstores.com/",
+      "https://www.bendigowoollenmills.com.au/",
+      "https://www.knittingpatterns.com.au/",
+      "https://www.womensweekly.com.au/",
+      "https://www.diggers.com.au/"
+    ]
+  },
+  {
+    "id": "gamer",
+    "name": "Jayden",
+    "emoji": "🎮",
+    "bio": "19, Ringwood. Needs a new graphics card. Needs it.",
+    "sites": [
+      "https://www.pccasegear.com/",
+      "https://www.mwave.com.au/",
+      "https://press-start.com.au/",
+      "https://www.pcgamer.com/"
+    ]
+  },
+  {
+    "id": "horses",
+    "name": "Kylie",
+    "emoji": "🐴",
+    "bio": "Tamworth. Spends more on the horse’s shoes than her own.",
+    "sites": [
+      "https://www.horseland.com.au/",
+      "https://www.saddleworld.com.au/",
+      "https://www.horsezone.com.au/",
+      "https://www.horsedeals.com.au/",
+      "https://www.horseyard.com.au/",
+      "https://www.petbarn.com.au/"
+    ]
+  },
+  {
+    "id": "revhead",
+    "name": "Trev",
+    "emoji": "🏎️",
+    "bio": "Elizabeth, SA. The Commodore is nearly finished. Has been since 2009.",
+    "sites": [
+      "https://www.streetmachine.com.au/",
+      "https://www.supercheapauto.com.au/",
+      "https://www.carsales.com.au/"
+    ]
   }
 ]

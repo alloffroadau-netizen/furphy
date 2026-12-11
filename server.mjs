@@ -5,6 +5,7 @@ import path from 'node:path';
 import { personas, browser, live, run, stop, settings, saveSettings, readJson, openShop, activity, savePersona, removePersona, HOME, VISITS_FILE, COOKIES_FILE } from './engine.mjs';
 
 import * as prices from './pricetest.mjs';
+import { twins, changeTwins } from './twins.mjs';
 
 const PORT = 4817;
 
@@ -89,6 +90,7 @@ const server = http.createServer((req, res) => {
     const { shot, ...now } = live;
     return send(res, 200, 'application/json', JSON.stringify({ personas, browser: browser()[0], browserFound: fs.existsSync(browser()[1]), firstRun: firstRun(), live: now, stats: stats(), priceTest: prices.test }));
   }
+  if (req.method === 'GET' && pathname === '/api/twins') return send(res, 200, 'application/json', JSON.stringify(twins()));
   if (req.method === 'GET' && pathname === '/api/log') return send(res, 200, 'application/json', JSON.stringify(activity));
   if (req.method === 'GET' && pathname === '/shot.jpg' && live.shot) return send(res, 200, 'image/jpeg', live.shot);
 
@@ -115,6 +117,18 @@ const server = http.createServer((req, res) => {
           if (pathname.endsWith('/remove')) removePersona(input.id);
           else savePersona(input);
           send(res, 200, 'application/json', '{}');
+        } catch (err) { send(res, 400, 'text/plain; charset=utf-8', err.message); }
+      });
+      return;
+    }
+    if (pathname === '/api/twins') {
+      let body = '';
+      req.setEncoding('utf8');
+      req.on('data', (c) => { body += c; if (body.length > 10000) req.destroy(); });
+      req.on('end', () => {
+        try {
+          changeTwins(JSON.parse(body));
+          send(res, 200, 'application/json', JSON.stringify(twins()));
         } catch (err) { send(res, 400, 'text/plain; charset=utf-8', err.message); }
       });
       return;
