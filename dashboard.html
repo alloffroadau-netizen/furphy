@@ -63,6 +63,8 @@
   #twinName, #twinFind { flex:1 1 220px; }
   #twinFind { width:100%; margin-top:12px; font:inherit; padding:9px 12px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
   #twinError { color:var(--accent); font-weight:600; }
+  .spread { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); display:grid; gap:8px; }
+  .spread .buttons a { font-weight:600; text-decoration:none; background:var(--accent); color:#fff; border-radius:8px; padding:8px 16px; }
   .twin { border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:12px; }
   .twin .field { display:grid; grid-template-columns:90px 1fr auto; gap:8px; align-items:center; margin:4px 0; }
   .twin .field span:nth-child(2) { user-select:text; overflow-wrap:anywhere; }
@@ -220,6 +222,15 @@
         <li>The phone numbers are ones set aside for films and TV, so nobody gets your calls. Check the street doesn’t exist before you use it.</li>
       </ul>
       <div class="dim">Stays on this Mac. Furphy never sends it anywhere or fills in forms for you.</div>
+      <div class="spread">
+        <strong>Where to spread them</strong>
+        <div>These prize sites say in their privacy policies that they pass your details on. Use a new twin for each, and tick the box for marketing from other companies.</div>
+        <div class="buttons">
+          <a href="https://prizereactor.com.au/" target="_blank" rel="noreferrer">Prize Reactor →</a>
+          <a href="https://www.offerx.com.au/" target="_blank" rel="noreferrer">OfferX →</a>
+        </div>
+        <div class="dim">Their partners include companies that also check credit and ID. If you’re worried, change the spelling of your name. You won’t win prizes with fake details. Read their policies: <a href="https://prizereactor.com.au/privacy-policy" target="_blank" rel="noreferrer">Prize Reactor</a>, <a href="https://www.offerx.com.au/documents/privacy" target="_blank" rel="noreferrer">OfferX</a>.</div>
+      </div>
       <input id="twinFind" placeholder="Got junk? Search for the email address or company" aria-label="Search your twins" hidden>
       <div id="twins"></div>
     </div>

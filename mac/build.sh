@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 [ -f mac/local.sh ] && source mac/local.sh
 identity="${FURPHY_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | awk -F'"' '/Developer ID Application/{print $2; exit}')}"
 profile="${FURPHY_NOTARY_PROFILE:-furphy-notary}"
-version="1.4"
+version="1.5"
 work=dist/build
 app=$work/Furphy.app
 

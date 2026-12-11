@@ -1,5 +1,9 @@
 # Change log
 
+## 1.5 (11 December 2026)
+
+- Twin Maker now links to two prize sites whose privacy policies say they pass your details on.
+
 ## 1.4 (11 December 2026)
 
 - Twin Maker: fake versions of you to give to websites that ask for more than they need, and a record of who got which one.
